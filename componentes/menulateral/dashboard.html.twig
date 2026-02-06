@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panel de administración{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f3f4f6;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 260px;
+            background: #111827;
+            color: #e5e7eb;
+            padding: 1.5rem 1rem;
+            box-sizing: border-box;
+        }
+
+        .admin-sidebar h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 1.5rem;
+            color: #f9fafb;
+        }
+
+        .admin-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .admin-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-menu a {
+            display: block;
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.5rem;
+            color: #e5e7eb;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .admin-menu a:hover {
+            background: #1f2937;
+            color: #ffffff;
+        }
+
+        .admin-menu a.exit {
+            color: #fca5a5;
+        }
+
+        .admin-menu a.exit:hover {
+            background: #7f1d1d;
+            color: #fee2e2;
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        .admin-section {
+            margin-bottom: 2rem;
+            background: #ffffff;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        }
+
+        .admin-section h3 {
+            margin-top: 0;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+            color: #111827;
+        }
+
+        .number-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .number-pill {
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 0.85rem;
+        }
+
+        .admin-menu a.active {
+            background: #1f2937;
+            color: #ffffff;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const menuLinks = document.querySelectorAll('.admin-menu a');
+            const sections = document.querySelectorAll('.admin-section');
+
+            function showSection(targetId) {
+                sections.forEach(section => {
+                    if (section.id === targetId) {
+                        section.style.display = 'block';
+                    } else {
+                        section.style.display = 'none';
+                    }
+                });
+
+                menuLinks.forEach(link => {
+                    if (link.getAttribute('href') === '#' + targetId) {
+                        link.classList.add('active');
+                    } else if (link.getAttribute('href')?.startsWith('#')) {
+                        link.classList.remove('active');
+                    }
+                });
+            }
+
+            // Asociar clics en el menú (solo los que van a secciones, no el de salir)
+            menuLinks.forEach(link => {
+                const href = link.getAttribute('href') || '';
+                if (href.startsWith('#')) {
+                    link.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        const targetId = href.substring(1);
+                        showSection(targetId);
+                    });
+                }
+            });
+
+            // Mostrar por defecto la sección de empresas al cargar
+            showSection('empresas');
+        });
+    </script>
+{% endblock %}
+
+{% block body %}
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <h2>Panel administrador</h2>
+            <ul class="admin-menu">
+                <li><a href="#empresas">Empresas</a></li>
+                <li><a href="#profesionales">Profesionales</a></li>
+                <li><a href="#configuracion">Configuración</a></li>
+                <li><a href="#subvenciones">Subvenciones</a></li>
+                <li><a href="{{ path('app_logout') }}" class="exit">Salir</a></li>
+            </ul>
+        </aside>
+
+        <main class="admin-content">
+            {# Aquí podrías añadir una comprobación extra en Twig:
+               {% if is_granted('ROLE_ADMIN') %} ... {% endif %}
+               Asumiendo que tienes el sistema de seguridad configurado. #}
+
+            {% include 'admin/_empresas.html.twig' %}
+            {% include 'admin/_profesionales.html.twig' %}
+            {% include 'admin/_configuracion.html.twig' %}
+            {% include 'admin/_subvenciones.html.twig' %}
+        </main>
+    </div>
+{% endblock %}
+
